@@ -1,0 +1,76 @@
+name: particle-ai-podcast-digest
+display_name: Particle AI Podcast Digest
+description: >-
+  A daily Slack post summarizing what was said on the AI podcasts
+  your team cares about. Ships with Latent Space, No Priors, The
+  Cognitive Revolution, and The AI Daily Brief — edit the list to
+  match your taste.
+category: research
+
+example:
+  prompt: "What did the AI shows cover today?"
+
+story:
+  hero: "Your AI podcast feed, summarized before standup."
+  subheadline: >-
+    Each morning the agent reads the latest from Latent Space, No
+    Priors, Cognitive Revolution, and the AI Daily Brief — and
+    posts what was said, by whom, and what's worth opening, to
+    your Slack.
+  steps:
+    - role: trigger
+      title: "Every morning at 07:00."
+      body: >-
+        A daily cron fires once. The agent picks up every episode
+        from the configured shows that published since the last
+        run.
+    - role: action
+      title: "Reads the transcripts. Picks the moments."
+      body: >-
+        For each new episode it pulls the diarized transcript,
+        finds 3 sharp moments — claims, predictions, surprises —
+        plus the standout quote.
+      catalog: particle-mcp
+    - role: outcome
+      title: "A scannable Slack digest with deep links."
+      body: >-
+        One block per episode: host + guest, three bullets, one
+        quote, the Particle deep link. Quiet days are quiet — no
+        post if no episode landed.
+      catalog: slack
+
+connectors:
+  - catalog: particle-mcp
+    description: >-
+      Particle indexes the world's podcasts with diarized
+      transcripts and speaker attribution. The agent uses that to
+      pull each morning's new episodes from the shows you care
+      about and ground every bullet and quote in real audio.
+      OAuth — no API token to manage.
+    ui:
+      headline: "Connect Particle for podcast intelligence."
+      blurb: >-
+        One-click OAuth. Particle indexes the world's podcasts with
+        diarized transcripts and speaker attribution — the agent
+        uses that to build a sourced summary of every new episode.
+      done_note: "Particle connected"
+
+channels:
+  - catalog: slack
+    description: >-
+      The agent gets its own Slack bot. Invite it to a research,
+      AI, or general channel and it posts the morning AI digest
+      there. @mention the bot any time to ask about a specific
+      show, episode, or topic.
+    ui:
+      headline: "Give Particle AI Podcast Digest a Slack bot."
+      blurb: >-
+        Per-agent Slack app with its own identity. Invite it to a
+        focused channel like #ai-digest and the morning summary
+        lands there.
+      done_note: "Bot ready — invite it to a channel"
+
+  - type: cron
+    cron: "0 7 * * *"
+    timezone: UTC
+    description: "Runs the daily AI-podcast sweep at 07:00 UTC (adjust the cron expression and timezone in valet.yaml, and the PODCAST_LIST in SOUL.md's Configuration section)."
